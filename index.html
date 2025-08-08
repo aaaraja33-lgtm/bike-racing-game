@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Racing Bike Game</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.js"></script>
+  <style>
+    body { margin: 0; background: #000; }
+    canvas { display: block; margin: 0 auto; }
+  </style>
+</head>
+<body>
+<script>
+class MainScene extends Phaser.Scene {
+  constructor() {
+    super('main');
+  }
+
+  preload() {
+    this.load.image('road', 'https://i.ibb.co/hgR9sgZ/road.png');
+    this.load.image('bike', 'https://i.ibb.co/9tM3jYF/bike.png');
+    this.load.image('obstacle', 'https://i.ibb.co/dDgPf6d/obstacle.png');
+  }
+
+  create() {
+    this.road1 = this.add.tileSprite(200, 300, 400, 600, 'road');
+    this.road2 = this.add.tileSprite(200, -300, 400, 600, 'road');
+
+    this.bike = this.physics.add.sprite(200, 500, 'bike').setScale(0.5);
+    this.bike.setCollideWorldBounds(true);
+
+    this.cursors = this.input.keyboard.createCursorKeys();
+
+    this.obstacles = this.physics.add.group();
+    this.obstacleTimer = this.time.addEvent({
+      delay: 1500,
+      callback: this.spawnObstacle,
+      callbackScope: this,
+      loop: true
+    });
+
+    this.score = 0;
+    this.scoreText = this.add.text(10, 10, 'Score: 0', { fontSize: '20px', fill: '#fff' });
+
+    this.physics.add.overlap(this.bike, this.obstacles, this.gameOver, null, this);
+  }
+
+  update() {
+    this.road1.tilePositionY += 5;
+    this.road2.tilePositionY += 5;
+
+    if (this.cursors.left.isDown) {
+      this.bike.x -= 5;
+    } else if (this.cursors.right.isDown) {
+      this.bike.x += 5;
+    }
+
+    this.score += 1;
+    this.scoreText.setText('Score: ' + this.score);
+  }
+
+  spawnObstacle() {
+    const x = Phaser.Math.Between(50, 350);
+    const obstacle = this.physics.add.sprite(x, -50, 'obstacle').setScale(0.5);
+    obstacle.setVelocityY(200);
+    this.obstacles.add(obstacle);
+  }
+
+  gameOver() {
+    this.physics.pause();
+    this.add.text(100, 300, 'GAME OVER', { fontSize: '32px', fill: '#f00' });
+    this.obstacleTimer.remove();
+  }
+}
+
+const config = {
+  type: Phaser.AUTO,
+  width: 400,
+  height: 600,
+  physics: { default: 'arcade' },
+  scene: MainScene
+};
+
+new Phaser.Game(config);
+</script>
+</body>
+</html>
